@@ -1,0 +1,25 @@
+{
+  "name": "Dom Bosco",
+  "short_name": "Dom Bosco",
+  "description": "Aplicativo oficial da Paróquia Dom Bosco — Diocese de Santo Amaro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12151C",
+  "theme_color": "#12151C",
+  "icons": [
+    {
+      "src": "assets/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

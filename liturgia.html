@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Liturgia Diária — Paróquia Dom Bosco</title>
+  <meta name="description" content="Liturgia diária completa da Santa Missa em formato de leitura rápida e responsiva.">
+  <meta name="theme-color" content="#12151C">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --surface-soft: #fbfaf7;
+      --ink: #14171f;
+      --muted: #5a6070;
+      --border: rgba(20, 23, 31, 0.1);
+      --ouro: #C98F0A;
+      --ouro-soft: rgba(201, 143, 10, 0.12);
+      --cor-liturgica: #2e7d32;
+      --font-scale: 1rem;
+      --radius: 16px;
+      --shadow: 0 10px 28px -14px rgba(18, 21, 28, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Cabeçalho */
+    .hero {
+      background: linear-gradient(135deg, #12151C 0%, #1d222e 100%);
+      color: #fff;
+      padding: 1.5rem 1rem 2rem;
+      border-bottom: 3px solid var(--ouro);
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .badge-paroquia {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #F4C44E;
+    }
+    .hero h1 {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1.45rem, 4vw, 2.05rem);
+      margin: 0.2rem 0 0.45rem;
+      line-height: 1.2;
+    }
+    .liturgia-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: #e2e6ef;
+    }
+    .cor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.22rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .cor-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cor-liturgica);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65);
+    }
+
+    /* Barra de ferramentas */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin: -1.15rem auto 1.2rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .date-controls, .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    input[type="date"] {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.48rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--ouro);
+      background: var(--ouro-soft);
+    }
+    .btn.primary {
+      background: var(--ouro);
+      color: #12151C;
+      border-color: var(--ouro);
+    }
+
+    /* Lista Retrátil (Acordeão) */
+    .acordeao-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-bottom: 2.5rem;
+    }
+    details.lit-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--cor-liturgica);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+    details.lit-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-weight: 700;
+      user-select: none;
+    }
+    details.lit-item summary::-webkit-details-marker { display: none; }
+    .sum-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .sum-tag {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--ouro);
+      font-weight: 800;
+    }
+    .sum-title {
+      font-size: 1.03rem;
+      color: var(--ink);
+    }
+    .sum-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      transition: transform 0.22s ease;
+    }
+    details.lit-item[open] .sum-chevron {
+      transform: rotate(180deg);
+      background: var(--ouro-soft);
+      border-color: var(--ouro);
+    }
+    .lit-body {
+      padding: 0.2rem 1.15rem 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: var(--font-scale);
+      color: #222630;
+    }
+    .lit-ref {
+      display: inline-block;
+      margin: 0.75rem 0 0.35rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 8px;
+      background: var(--ouro-soft);
+      color: #7c5600;
+      font-weight: 700;
+      font-size: 0.85em;
+    }
+    .lit-subtitulo {
+      font-style: italic;
+      color: var(--muted);
+      margin: 0.3rem 0 0.8rem;
+      font-size: 0.94em;
+    }
+    .salmo-refrao {
+      background: var(--surface-soft);
+      border-left: 3px solid var(--ouro);
+      padding: 0.65rem 0.9rem;
+      border-radius: 0 10px 10px 0;
+      font-weight: 700;
+      margin: 0.65rem 0 0.9rem;
+    }
+    .lit-texto p {
+      margin: 0 0 0.85rem;
+    }
+    .lit-final {
+      margin-top: 0.9rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border);
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.92em;
+    }
+
+    /* Estados de carregamento e erro */
+    .status-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1.2rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(201, 143, 10, 0.25);
+      border-top-color: var(--ouro);
+      border-radius: 50%;
+      margin: 0 auto 0.8rem;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem 2.5rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 600px) {
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .date-controls, .font-controls { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <span class="badge-paroquia">✝ Liturgia Diária da Santa Missa</span>
+        <span class="cor-pill" id="cor-pill">
+          <span class="cor-dot"></span>
+          <span id="cor-nome">Carregando...</span>
+        </span>
+      </div>
+      <h1 id="liturgia-titulo">Liturgia de Hoje</h1>
+      <div class="liturgia-meta" id="liturgia-data">Buscando celebração do dia...</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar" role="region" aria-label="Controles de data e leitura">
+      <div class="date-controls">
+        <input type="date" id="seletor-data" aria-label="Escolher data da liturgia">
+        <button type="button" class="btn primary" id="btn-hoje">Hoje</button>
+      </div>
+      <div class="font-controls">
+        <button type="button" class="btn" id="btn-expandir" title="Abrir ou fechar todas as seções">Expandir tudo</button>
+        <button type="button" class="btn" id="btn-fonte-menos" aria-label="Diminuir fonte">A-</button>
+        <button type="button" class="btn" id="btn-fonte-mais" aria-label="Aumentar fonte">A+</button>
+      </div>
+    </div>
+
+    <div id="conteudo-liturgia">
+      <div class="status-box">
+        <div class="spinner"></div>
+        <p>Carregando as leituras e orações da Santa Missa...</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Liturgia Diária · Dados obtidos via API Liturgia Diária (CNBB).
+  </footer>
+
+  <script>
+    const ENDPOINTS = [
+      "https://liturgia.up.railway.app/v2/",
+      "https://liturgia.up.railway.app/"
+    ];
+
+    const CORES_MAP = {
+      verde: "#2e7d32",
+      branco: "#d4af37",
+      vermelho: "#c62828",
+      roxo: "#6a1b9a",
+      rosa: "#ad1457",
+      preto: "#212121"
+    };
+
+    const elConteudo = document.getElementById("conteudo-liturgia");
+    const elTitulo = document.getElementById("liturgia-titulo");
+    const elData = document.getElementById("liturgia-data");
+    const elCorNome = document.getElementById("cor-nome");
+    const elSeletorData = document.getElementById("seletor-data");
+    const elBtnHoje = document.getElementById("btn-hoje");
+    const elBtnExpandir = document.getElementById("btn-expandir");
+
+    let fontScale = 1.0;
+    let tudoAberto = false;
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
+    function formatarParagrafos(texto) {
+      if (!texto) return "";
+      return String(texto)
+        .split(/\n+/)
+        .map(p => p.trim())
+        .filter(Boolean)
+        .map(p => `<p>${esc(p)}</p>`)
+        .join("");
+    }
+
+    function aplicarCorLiturgica(corStr) {
+      const corNormalizada = String(corStr || "Verde").trim();
+      const chave = corNormalizada.toLowerCase();
+      const hex = Object.entries(CORES_MAP).find(([k]) => chave.includes(k))?.[1] || "#2e7d32";
+      document.documentElement.style.setProperty("--cor-liturgica", hex);
+      elCorNome.textContent = `Cor Litúrgica: ${corNormalizada}`;
+    }
+
+    function normalizarDados(raw) {
+      // Compatível tanto com o formato v2 quanto com o v1 da API
+      const leituras = raw.leituras || {};
+      const oracoes = raw.oracoes || {};
+      const antifonas = raw.antifonas || {};
+
+      const primeira = Array.isArray(leituras.primeiraLeitura) ? leituras.primeiraLeitura[0] : (leituras.primeiraLeitura || raw.primeiraLeitura);
+      const salmo = Array.isArray(leituras.salmo) ? leituras.salmo[0] : (leituras.salmo || raw.salmo);
+      const segunda = Array.isArray(leituras.segundaLeitura) ? leituras.segundaLeitura[0] : (leituras.segundaLeitura || raw.segundaLeitura);
+      const evangelho = Array.isArray(leituras.evangelho) ? leituras.evangelho[0] : (leituras.evangelho || raw.evangelho);
+
+      return {
+        data: raw.data || "",
+        liturgia: raw.liturgia || raw.titulo || "Liturgia do Dia",
+        cor: raw.cor || "Verde",
+        antifonaEntrada: antifonas.entrada || raw.antifonaEntrada || "",
+        oracaoColeta: oracoes.coleta || raw.dia || "",
+        primeira,
+        salmo,
+        segunda: segunda && (segunda.texto || segunda.referencia) ? segunda : null,
+        evangelho,
+        oracaoOferendas: oracoes.oferendas || raw.oferendas || "",
+        antifonaComunhao: antifonas.comunhao || raw.antifonaComunhao || "",
+        oracaoPosComunhao: oracoes.comunhao || raw.comunhao || ""
+      };
+    }
+
+    function criarCardRetratil({ tag, titulo, referencia, subtitulo, refrao, texto, final, aberto = false }) {
+      if (!texto && !refrao) return "";
+      return `
+        <details class="lit-item" ${aberto ? "open" : ""}>
+          <summary>
+            <span class="sum-left">
+              <span class="sum-tag">${esc(tag)}</span>
+              <span class="sum-title">${esc(titulo)}</span>
+            </span>
+            <span class="sum-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="lit-body">
+            ${referencia ? `<div class="lit-ref">${esc(referencia)}</div>` : ""}
+            ${subtitulo ? `<div class="lit-subtitulo">${esc(subtitulo)}</div>` : ""}
+            ${refrao ? `<div class="salmo-refrao">R. ${esc(refrao)}</div>` : ""}
+            <div class="lit-texto">${formatarParagrafos(texto)}</div>
+            ${final ? `<div class="lit-final">${esc(final)}</div>` : ""}
+          </div>
+        </details>`;
+    }
+
+    function renderizarLiturgia(raw) {
+      const d = normalizarDados(raw);
+      aplicarCorLiturgica(d.cor);
+
+      elTitulo.textContent = d.liturgia;
+      elData.textContent = d.data ? `📅 ${d.data}` : "";
+
+      const blocos = [
+        criarCardRetratil({
+          tag: "Ritos Iniciais",
+          titulo: "Antífona de Entrada",
+          texto: d.antifonaEntrada
+        }),
+        criarCardRetratil({
+          tag: "Ritos Iniciais",
+          titulo: "Oração do Dia (Coleta)",
+          texto: d.oracaoColeta
+        }),
+        d.primeira ? criarCardRetratil({
+          tag: "Liturgia da Palavra",
+          titulo: `Primeira Leitura${d.primeira.referencia ? ` (${d.primeira.referencia})` : ""}`,
+          referencia: d.primeira.referencia,
+          subtitulo: d.primeira.titulo,
+          texto: d.primeira.texto,
+          final: "— Palavra do Senhor. / — Graças a Deus.",
+          aberto: true
+        }) : "",
+        d.salmo ? criarCardRetratil({
+          tag: "Liturgia da Palavra",
+          titulo: `Salmo Responsorial${d.salmo.referencia ? ` (${d.salmo.referencia})` : ""}`,
+          referencia: d.salmo.referencia,
+          refrao: d.salmo.refrao,
+          texto: d.salmo.texto,
+          aberto: true
+        }) : "",
+        d.segunda ? criarCardRetratil({
+          tag: "Liturgia da Palavra",
+          titulo: `Segunda Leitura${d.segunda.referencia ? ` (${d.segunda.referencia})` : ""}`,
+          referencia: d.segunda.referencia,
+          subtitulo: d.segunda.titulo,
+          texto: d.segunda.texto,
+          final: "— Palavra do Senhor. / — Graças a Deus.",
+          aberto: true
+        }) : "",
+        d.evangelho ? criarCardRetratil({
+          tag: "Aclamação e Evangelho",
+          titulo: `Evangelho${d.evangelho.referencia ? ` (${d.evangelho.referencia})` : ""}`,
+          referencia: d.evangelho.referencia,
+          subtitulo: d.evangelho.titulo,
+          texto: d.evangelho.texto,
+          final: "— Palavra da Salvação. / — Glória a vós, Senhor.",
+          aberto: true
+        }) : "",
+        criarCardRetratil({
+          tag: "Liturgia Eucarística",
+          titulo: "Oração sobre as Oferendas",
+          texto: d.oracaoOferendas
+        }),
+        criarCardRetratil({
+          tag: "Rito da Comunhão",
+          titulo: "Antífona de Comunhão",
+          texto: d.antifonaComunhao
+        }),
+        criarCardRetratil({
+          tag: "Ritos Finais",
+          titulo: "Oração depois da Comunhão",
+          texto: d.oracaoPosComunhao
+        })
+      ].filter(Boolean);
+
+      elConteudo.innerHTML = `<div class="acordeao-lista">${blocos.join("")}</div>`;
+      tudoAberto = false;
+      elBtnExpandir.textContent = "Expandir tudo";
+    }
+
+    async function carregarLiturgia(dataISO = "") {
+      elConteudo.innerHTML = `
+        <div class="status-box">
+          <div class="spinner"></div>
+          <p>Carregando a liturgia...</p>
+        </div>`;
+
+      let query = "";
+      if (dataISO) {
+        const [ano, mes, dia] = dataISO.split("-");
+        query = `?dia=${Number(dia)}&mes=${Number(mes)}&ano=${Number(ano)}`;
+      }
+
+      for (const base of ENDPOINTS) {
+        try {
+          const resp = await fetch(base + query, { headers: { Accept: "application/json" } });
+          if (!resp.ok) continue;
+          const json = await resp.json();
+          if (json && (json.leituras || json.evangelho || json.primeiraLeitura)) {
+            renderizarLiturgia(json);
+            return;
+          }
+        } catch (err) {
+          console.warn("Falha no endpoint:", base, err);
+        }
+      }
+
+      elConteudo.innerHTML = `
+        <div class="status-box">
+          <h3>Não foi possível carregar a liturgia</h3>
+          <p>Verifique sua conexão com a internet ou tente novamente em instantes.</p>
+          <button type="button" class="btn primary" onclick="carregarLiturgia('${esc(dataISO)}')">Tentar novamente</button>
+        </div>`;
+    }
+
+    // Controles de interação
+    const hojeISO = () => {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+    };
+
+    elSeletorData.value = hojeISO();
+    elSeletorData.addEventListener("change", e => carregarLiturgia(e.target.value));
+    elBtnHoje.addEventListener("click", () => {
+      const h = hojeISO();
+      elSeletorData.value = h;
+      carregarLiturgia(h);
+    });
+
+    elBtnExpandir.addEventListener("click", () => {
+      tudoAberto = !tudoAberto;
+      document.querySelectorAll("details.lit-item").forEach(el => { el.open = tudoAberto; });
+      elBtnExpandir.textContent = tudoAberto ? "Recolher tudo" : "Expandir tudo";
+    });
+
+    document.getElementById("btn-fonte-mais").addEventListener("click", () => {
+      fontScale = Math.min(1.35, +(fontScale + 0.08).toFixed(2));
+      document.documentElement.style.setProperty("--font-scale", `${fontScale}rem`);
+    });
+
+    document.getElementById("btn-fonte-menos").addEventListener("click", () => {
+      fontScale = Math.max(0.85, +(fontScale - 0.08).toFixed(2));
+      document.documentElement.style.setProperty("--font-scale", `${fontScale}rem`);
+    });
+
+    carregarLiturgia();
+  </script>
+</body>
+</html>
