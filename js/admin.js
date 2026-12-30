@@ -22,6 +22,21 @@ const ADMIN_EMAILS = [
 const DOMINIO_INTERNO = "paroquiadombosco.app";
 const SESSION_KEY = "psjb-admin-user";
 
+const DIAS_SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+
+const COMUNIDADES_BASE = [
+  { id: "matriz", nome: "Igreja Matriz Paróquia Dom Bosco" },
+  { id: "santa-catarina", nome: "Comunidade Santa Catarina de Sena" },
+  { id: "fatima", nome: "Comunidade Nossa Senhora de Fátima" }
+];
+
+const LOCAIS_PRE = [
+  "Igreja Matriz — Rua Forte de Sepetuba, 21 — São Paulo/SP",
+  "Comunidade Santa Catarina de Sena — Rua Fernando Namora, 140 — Jardim Herplin",
+  "Comunidade Nossa Senhora de Fátima — Rua Canário, 1 — Manacá da Serra",
+  "Brechó Paroquial — Rua Forte de Sepetuba, 21 — São Paulo/SP"
+];
+
 const MODULOS_ADMIN = [
   { id: "divulgacoes", label: "Divulgações (Banners)", icon: "🖼️" },
   { id: "avisos", label: "Mural de Avisos", icon: "📌" },
@@ -89,6 +104,25 @@ function fmtDataBR(isoDate) {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : isoDate;
 }
 
+function fmtDataHoraBR(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} às ${p(d.getHours())}h${p(d.getMinutes())}`.replace("h00", "h");
+}
+
+function lerArquivoBase64(inputEl) {
+  return new Promise(resolve => {
+    const file = inputEl?.files?.[0];
+    if (!file) return resolve({ data: null, nome: null });
+    const reader = new FileReader();
+    reader.onload = () => resolve({ data: reader.result, nome: file.name });
+    reader.onerror = () => resolve({ data: null, nome: null });
+    reader.readAsDataURL(file);
+  });
+}
+
 function formatarErroFirebase(err) {
   const code = err?.code || "";
   if (code === "auth/email-already-in-use") return "Este e-mail/usuário já está cadastrado no Firebase Authentication.";
@@ -144,12 +178,50 @@ async function salvarRegistroFirestore(colecao, id, dados, listaAtual = []) {
   if (id) await store.remove(colecao, id);
 }
 
+async function imprimirTimbrado(titulo, htmlCorpo, esc) {
+  const site = await store.getSite(false).catch(() => ({}));
+  const nome = site?.nome || "Paróquia São João Bosco";
+  const diocese = site?.diocese || "Diocese de Santo Amaro";
+  const endereco = site?.endereco || "Rua Forte de Sepetuba, 21 — São Paulo/SP";
+  const telefone = site?.telefone || "";
+  const email = site?.email || "";
+  const logoUrl = `${location.origin}/assets/logo.png`;
+
+  const w = window.open("", "_blank");
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${esc(titulo)}</title>
+  <style>
+    body { font-family: Georgia, serif; color: #1f1b14; margin: 28px 36px; }
+    .hdr { display:flex; align-items:center; gap:16px; border-bottom:3px solid #C98F0A; padding-bottom:14px; margin-bottom:22px; }
+    .hdr img { width:68px; height:68px; object-fit:contain; }
+    .hdr h1 { margin:0; font-size:20px; color:#12151C; }
+    .hdr p { margin:3px 0 0; font-size:12px; color:#555; }
+    h2 { font-size:18px; text-align:center; margin-bottom:16px; color:#12151C; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { border:1px solid #d4c49a; padding:7px 9px; text-align:left; vertical-align:top; }
+    th { background:#f7f3e8; }
+    .ftr { margin-top:34px; border-top:1px solid #C98F0A; padding-top:8px; font-size:11px; color:#666; text-align:center; }
+  </style></head><body>
+    <div class="hdr">
+      <img src="${logoUrl}" alt="Logo" onerror="this.style.display='none'">
+      <div>
+        <h1>${esc(nome)}</h1>
+        <p>${esc(diocese)} · ${esc(endereco)}${telefone ? " · Tel: " + esc(telefone) : ""}</p>
+      </div>
+    </div>
+    <h2>${esc(titulo)}</h2>
+    ${htmlCorpo}
+    <div class="ftr">${esc(nome)}${email ? " · " + esc(email) : ""} · Emitido em ${new Date().toLocaleDateString("pt-BR")}</div>
+    <script>window.onload = () => window.print();<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
 function injetarEstilosAdmin() {
   if (document.getElementById("psjb-admin-modern-css")) return;
   const st = document.createElement("style");
   st.id = "psjb-admin-modern-css";
   st.textContent = `
-    .adm-wrap { max-width: 1120px; margin: 0 auto; padding-bottom: 2rem; }
+    .adm-wrap { max-width: 1120px; margin: 0 auto; padding-bottom: 2rem; overflow-x: auto; }
     .adm-topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 1rem; background: #fff; border: 1px solid rgba(18,21,28,.08);
@@ -212,6 +284,29 @@ function injetarEstilosAdmin() {
     .adm-btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: .42rem .75rem; border-radius: 9px; font-weight: 600; font-size: .82rem; cursor: pointer; }
     .adm-btn-soft { background: #f3f4f6; color: #1f2937; border: 1px solid #e5e7eb; padding: .42rem .75rem; border-radius: 9px; font-weight: 600; font-size: .82rem; cursor: pointer; }
     .adm-dup-box { margin-top: .85rem; padding: .85rem 1rem; border-radius: 12px; background: #fffbeb; border: 1px solid #f59e0b; color: #78350f; font-size: .88rem; }
+    .img-hint { display: block; margin-top: .3rem; font-size: .78rem; color: #8c6200; font-weight: 600; }
+    .adm-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .adm-table th, .adm-table td { border-bottom: 1px solid #eef0f4; padding: .65rem .75rem; text-align: left; vertical-align: middle; }
+    .adm-table th { background: #f9fafb; color: #374151; font-weight: 700; }
+    .acc { border: 1px solid #eef0f4; border-radius: 12px; margin-bottom: .55rem; background: #fcfcfd; overflow: hidden; }
+    .acc summary { padding: .8rem 1rem; cursor: pointer; font-weight: 600; list-style: none; }
+    .acc summary::-webkit-details-marker { display: none; }
+    .acc .corpo { padding: 0 1rem 1rem; font-size: .9rem; color: #374151; white-space: pre-wrap; border-top: 1px solid #eef0f4; padding-top: .75rem; }
+    .checks { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .35rem; }
+    .checks label { display: inline-flex; align-items: center; gap: .3rem; font-size: .85rem; cursor: pointer; }
+    .pastoral-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .9rem; }
+    .pastoral-card { display: flex; flex-direction: column; gap: .45rem; padding: 1rem; border: 1px solid #eef0f4; border-radius: 14px; background: #fcfcfd; }
+    .pastoral-ico { font-size: 1.8rem; }
+    .pastoral-card h4 { margin: 0; font-size: 1rem; }
+    .pastoral-aviso { font-size: .8rem; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: .35rem .6rem; border-radius: 8px; }
+    .ig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .75rem; }
+    .ig-card { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; border: 1px solid #e5e7eb; background: #111; }
+    .ig-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ig-overlay {
+      position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,.15) 60%, transparent);
+      color: #fff; padding: .7rem; display: flex; flex-direction: column; justify-content: flex-end; font-size: .78rem;
+    }
+    .ig-overlay p { margin: .15rem 0 0; opacity: .9; }
   `;
   document.head.appendChild(st);
 }
@@ -328,6 +423,7 @@ export async function renderAdmin(app, ctx) {
 
   let abaAtiva = sessionStorage.getItem("psjb-adm-tab");
   if (!permitidos.some(p => p.id === abaAtiva)) abaAtiva = permitidos[0].id;
+  let editHorarioId = null;
   const nomePerfil = PERFIS_PRESET[sessao.perfil]?.nome || "Acesso Específico";
 
   app.innerHTML = `
@@ -371,6 +467,9 @@ export async function renderAdmin(app, ctx) {
     const body = app.querySelector("#adm-body");
     body.innerHTML = `<div class="loading"><span class="spin"></span></div>`;
 
+    // =========================================================================
+    //  1. USUÁRIOS E PERMISSÕES
+    // =========================================================================
     if (tabId === "usuarios") {
       const lista = await listarUsuarios(forceRefresh);
       body.innerHTML = `
@@ -614,53 +713,562 @@ export async function renderAdmin(app, ctx) {
       return;
     }
 
-    const simples = {
-      oracoes: { titulo: "🙏 Orações", col: "oracoes", label: i => i.titulo },
-      intencoes: { titulo: "✝️ Intenções", col: "intencoes", label: i => `${i.texto} · ${fmtDataBR(i.data)}` },
-      divulgacoes: { titulo: "🖼️ Divulgações", col: "divulgacoes", label: i => i.titulo || "Sem título" },
-      avisos: { titulo: "📌 Avisos", col: "avisos", label: i => i.titulo },
-      agenda: { titulo: "📅 Agenda", col: "agenda", label: i => i.titulo },
-      pedidos: { titulo: "🕯️ Pedidos", col: "pedidos", label: i => i.pedido },
-      galeria: { titulo: "📷 Galeria", col: "galeria", label: i => i.legenda || "Sem legenda" },
-      newsletter: { titulo: "✉️ Inscritos", col: "newsletter", label: i => i.email }
-    };
-
-    if (simples[tabId]) {
-      const cfg = simples[tabId];
-      const lista = await store.list(cfg.col, forceRefresh).catch(() => []);
+    // =========================================================================
+    //  2. DIVULGAÇÕES (BANNER) — Upload + dica 1500x600px
+    // =========================================================================
+    if (tabId === "divulgacoes") {
+      const lista = await store.list("divulgacoes", forceRefresh).catch(() => []);
       body.innerHTML = `
         <div class="adm-card">
-          <div class="adm-card-head"><h3>${cfg.titulo} (${lista.length})</h3></div>
-          ${lista.map(item => `
+          <div class="adm-card-head"><h3>🖼️ Divulgações (Banners da Home)</h3></div>
+          <form id="f-banner">
+            <div class="adm-grid-form">
+              <div class="field"><label>Título do Banner *</label><input name="titulo" required placeholder="Ex: Festa de São João Bosco"></div>
+              <div class="field"><label>Link ao clicar (opcional)</label><input name="link" placeholder="Ex: #/avisos ou https://..."></div>
+            </div>
+            <div class="field">
+              <label>Upload de Imagem *</label>
+              <input type="file" id="inp-banner-file" accept="image/*">
+              <span class="img-hint">📐 Tamanho padrão recomendado: 1500 x 600 px (proporção horizontal)</span>
+            </div>
+            <div class="field"><label>Ou cole a URL da imagem (opcional)</label><input name="img" placeholder="https://..."></div>
+            <button class="btn small" type="submit">+ Publicar Banner</button>
+          </form>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>Banners Cadastrados (${lista.length})</h3></div>
+          ${lista.map(it => `
             <div class="adm-list-row">
-              <div><strong>${esc(cfg.label(item))}</strong></div>
-              <button class="adm-btn-danger" data-del="${esc(item.id)}">Excluir</button>
-            </div>`).join("") || `<p class="muted">Nenhum registro.</p>`}
+              <div class="row">
+                <img src="${esc(it.img)}" alt="" style="width:96px;height:38px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb">
+                <div><strong>${esc(it.titulo || "Sem título")}</strong><div class="muted">${esc(it.link || "Sem link")}</div></div>
+              </div>
+              <button class="adm-btn-danger" data-del="${esc(it.id)}">Excluir</button>
+            </div>`).join("") || `<p class="muted">Nenhum banner cadastrado.</p>`}
         </div>`;
+
+      body.querySelector("#f-banner").onsubmit = async e => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(e.target));
+        const { data } = await lerArquivoBase64(body.querySelector("#inp-banner-file"));
+        const img = data || d.img;
+        if (!img) return toast("Envie uma imagem (1500x600px) ou informe a URL.");
+        await store.add("divulgacoes", { titulo: d.titulo, link: d.link || "", img, criadoEm: new Date().toISOString() });
+        toast("Banner publicado!");
+        await reload?.();
+        renderAba("divulgacoes", true);
+      };
       body.querySelectorAll("[data-del]").forEach(b => {
-        b.onclick = async () => {
-          await store.remove(cfg.col, b.dataset.del);
-          await reload?.();
-          renderAba(tabId, true);
-        };
+        b.onclick = async () => { await store.remove("divulgacoes", b.dataset.del); await reload?.(); renderAba("divulgacoes", true); };
       });
       return;
     }
 
+    // =========================================================================
+    //  3. AVISOS — Lista suspensa com locais + "Outros" oculto no resultado
+    // =========================================================================
+    if (tabId === "avisos") {
+      const lista = await store.list("avisos", forceRefresh).catch(() => []);
+      body.innerHTML = `
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>📌 Cadastrar Aviso</h3></div>
+          <form id="f-aviso">
+            <div class="adm-grid-form">
+              <div class="field"><label>Título do Aviso *</label><input name="titulo" required></div>
+              <div class="field"><label>Data e Hora</label><input type="datetime-local" name="quando"></div>
+            </div>
+            <div class="field">
+              <label>Local *</label>
+              <select name="localSelect" id="aviso-local-sel" required>
+                ${LOCAIS_PRE.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("")}
+                <option value="__OUTROS__">Outros</option>
+              </select>
+            </div>
+            <div class="field" id="aviso-outro-wrap" style="display:none">
+              <label>Informe o local *</label>
+              <input name="localOutro" id="aviso-local-outro" placeholder="Digite o nome e endereço do local">
+            </div>
+            <div class="field"><label>Texto / Detalhes *</label><textarea name="texto" required></textarea></div>
+            <label class="check" style="margin-bottom:.8rem"><input type="checkbox" name="fixo"> Fixar como destaque</label>
+            <button class="btn small" type="submit">+ Cadastrar Aviso</button>
+          </form>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>Avisos Publicados (${lista.length})</h3></div>
+          ${lista.map(it => `
+            <div class="adm-list-row">
+              <div><strong>${esc(it.titulo)}</strong> ${it.fixo ? '<span class="adm-role-pill">destaque</span>' : ''}
+              <div class="muted">${esc(it.local || "")}${it.quando ? " · " + fmtDataHoraBR(it.quando) : ""}</div></div>
+              <button class="adm-btn-danger" data-del="${esc(it.id)}">Excluir</button>
+            </div>`).join("") || `<p class="muted">Nenhum aviso cadastrado.</p>`}
+        </div>`;
+
+      const sel = body.querySelector("#aviso-local-sel");
+      const wrap = body.querySelector("#aviso-outro-wrap");
+      const inp = body.querySelector("#aviso-local-outro");
+      sel.onchange = () => {
+        const isOutros = sel.value === "__OUTROS__";
+        wrap.style.display = isOutros ? "block" : "none";
+        inp.required = isOutros;
+      };
+      body.querySelector("#f-aviso").onsubmit = async e => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(e.target));
+        const localFinal = d.localSelect === "__OUTROS__" ? d.localOutro.trim() : d.localSelect;
+        await store.add("avisos", { titulo: d.titulo, quando: d.quando || "", local: localFinal, texto: d.texto, fixo: !!d.fixo, criadoEm: new Date().toISOString() });
+        toast("Aviso cadastrado!");
+        await reload?.();
+        renderAba("avisos", true);
+      };
+      body.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = async () => { await store.remove("avisos", b.dataset.del); await reload?.(); renderAba("avisos", true); };
+      });
+      return;
+    }
+
+    // =========================================================================
+    //  4. AGENDA PAROQUIAL — Upload de imagem ou documento
+    // =========================================================================
+    if (tabId === "agenda") {
+      const lista = await store.list("agenda", forceRefresh).catch(() => []);
+      body.innerHTML = `
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>📅 Cadastrar Evento na Agenda</h3></div>
+          <form id="f-agenda">
+            <div class="adm-grid-form">
+              <div class="field"><label>Título do Evento *</label><input name="titulo" required></div>
+              <div class="field"><label>Data e Hora *</label><input type="datetime-local" name="quando" required></div>
+            </div>
+            <div class="field"><label>Local *</label><input name="local" required placeholder="Ex: Igreja Matriz ou endereço"></div>
+            <div class="field"><label>Descrição do Evento *</label><textarea name="desc" required></textarea></div>
+            <div class="field">
+              <label>Anexar Imagem ou Documento (PDF, DOC, JPG, PNG)</label>
+              <input type="file" id="inp-agenda-file" accept="image/*,.pdf,.doc,.docx">
+            </div>
+            <button class="btn small" type="submit">+ Cadastrar Evento</button>
+          </form>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>Eventos Agendados (${lista.length})</h3></div>
+          ${lista.map(it => `
+            <div class="adm-list-row">
+              <div><strong>${esc(it.titulo)}</strong>
+                <div class="muted">${fmtDataHoraBR(it.quando)} · ${esc(it.local || "")}</div>
+                ${it.anexoNome ? `<span class="adm-chip-perm">📎 ${esc(it.anexoNome)}</span>` : ""}
+              </div>
+              <button class="adm-btn-danger" data-del="${esc(it.id)}">Excluir</button>
+            </div>`).join("") || `<p class="muted">Nenhum evento cadastrado.</p>`}
+        </div>`;
+
+      body.querySelector("#f-agenda").onsubmit = async e => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(e.target));
+        const { data, nome } = await lerArquivoBase64(body.querySelector("#inp-agenda-file"));
+        await store.add("agenda", { titulo: d.titulo, quando: d.quando, local: d.local, desc: d.desc, anexo: data, anexoNome: nome, criadoEm: new Date().toISOString() });
+        toast("Evento cadastrado!");
+        await reload?.();
+        renderAba("agenda", true);
+      };
+      body.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = async () => { await store.remove("agenda", b.dataset.del); await reload?.(); renderAba("agenda", true); };
+      });
+      return;
+    }
+
+    // =========================================================================
+    //  5. INTENÇÕES DE MISSA — Impressão em Papel Timbrado com Logo
+    // =========================================================================
+    if (tabId === "intencoes") {
+      const lista = await store.list("intencoes", forceRefresh).catch(() => []);
+      body.innerHTML = `
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <h3>✝️ Intenções de Missa (${lista.length})</h3>
+            <button class="btn small" id="btn-print-intencoes">🖨️ Imprimir em Papel Timbrado</button>
+          </div>
+          ${lista.map(it => `
+            <div class="adm-list-row">
+              <div>
+                <strong>${esc(it.nome || "Anônimo")}</strong> — <span class="adm-role-pill">${esc(it.comunidade || "Igreja Matriz")}</span>
+                <div class="muted">📅 ${fmtDataBR(it.data)} ${it.missa ? "· 🕐 " + esc(it.missa) : ""}</div>
+                <p style="font-size:.88rem;margin-top:.25rem">${esc(it.texto || "")}</p>
+              </div>
+              <button class="adm-btn-danger" data-del="${esc(it.id)}">Excluir</button>
+            </div>`).join("") || `<p class="muted">Nenhuma intenção recebida.</p>`}
+        </div>`;
+
+      body.querySelector("#btn-print-intencoes").onclick = () => {
+        const rows = lista.map(i => `<tr>
+          <td>${esc(i.comunidade || "Igreja Matriz")}</td>
+          <td>${fmtDataBR(i.data)}${i.missa ? " · " + esc(i.missa) : ""}</td>
+          <td><b>${esc(i.nome || "Anônimo")}</b><br>${esc(i.texto || "")}</td>
+        </tr>`).join("");
+        imprimirTimbrado("Intenções de Missa", `<table><thead><tr><th>Comunidade</th><th>Data / Horário</th><th>Intenção</th></tr></thead><tbody>${rows || "<tr><td colspan='3'>Sem intenções.</td></tr>"}</tbody></table>`, esc);
+      };
+      body.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = async () => { await store.remove("intencoes", b.dataset.del); await reload?.(); renderAba("intencoes", true); };
+      });
+      return;
+    }
+
+    // =========================================================================
+    //  6. PEDIDOS DE ORAÇÃO — Impressão em Papel Timbrado com Logo
+    // =========================================================================
+    if (tabId === "pedidos") {
+      const lista = await store.list("pedidos", forceRefresh).catch(() => []);
+      body.innerHTML = `
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <h3>🕯️ Pedidos de Oração (${lista.length})</h3>
+            <button class="btn small" id="btn-print-pedidos">🖨️ Imprimir em Papel Timbrado</button>
+          </div>
+          ${lista.map(it => `
+            <div class="adm-list-row">
+              <div><strong>${esc(it.nome || "Anônimo")}</strong><p style="font-size:.88rem;margin-top:.2rem">${esc(it.pedido || "")}</p></div>
+              <button class="adm-btn-danger" data-del="${esc(it.id)}">Excluir</button>
+            </div>`).join("") || `<p class="muted">Nenhum pedido recebido.</p>`}
+        </div>`;
+
+      body.querySelector("#btn-print-pedidos").onclick = () => {
+        const rows = lista.map(p => `<tr><td>${esc(p.nome || "Anônimo")}</td><td>${esc(p.pedido || "")}</td></tr>`).join("");
+        imprimirTimbrado("Pedidos de Oração", `<table><thead><tr><th>Nome</th><th>Pedido</th></tr></thead><tbody>${rows || "<tr><td colspan='2'>Sem pedidos.</td></tr>"}</tbody></table>`, esc);
+      };
+      body.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = async () => { await store.remove("pedidos", b.dataset.del); await reload?.(); renderAba("pedidos", true); };
+      });
+      return;
+    }
+
+    // =========================================================================
+    //  7. ORAÇÕES — Cadastro + Prévia em Lista Tipo Sanfona
+    // =========================================================================
+    if (tabId === "oracoes") {
+      const lista = await store.list("oracoes", forceRefresh).catch(() => []);
+      body.innerHTML = `
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>🙏 Cadastrar Oração</h3></div>
+          <form id="f-oracao">
+            <div class="field"><label>Título da Oração *</label><input name="titulo" required></div>
+            <div class="field"><label>Texto da Oração *</label><textarea name="texto" rows="4" required></textarea></div>
+            <button class="btn small" type="submit">+ Cadastrar Oração</button>
+          </form>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>Orações Cadastradas (${lista.length}) — Lista Sanfona</h3></div>
+          ${lista.map(o => `
+            <details class="acc">
+              <summary style="display:flex;justify-content:space-between;align-items:center">
+                <span>${esc(o.titulo)}</span>
+                <button type="button" class="adm-btn-danger" data-del="${esc(o.id)}">Excluir</button>
+              </summary>
+              <div class="corpo">${esc(o.texto || "")}</div>
+            </details>`).join("") || `<p class="muted">Nenhuma oração cadastrada.</p>`}
+        </div>`;
+
+      body.querySelector("#f-oracao").onsubmit = async e => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(e.target));
+        await store.add("oracoes", { titulo: d.titulo, texto: d.texto, criadoEm: new Date().toISOString() });
+        toast("Oração cadastrada!");
+        await reload?.();
+        renderAba("oracoes", true);
+      };
+      body.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = async e => { e.preventDefault(); await store.remove("oracoes", b.dataset.del); await reload?.(); renderAba("oracoes", true); };
+      });
+      return;
+    }
+
+    // =========================================================================
+    //  8. ESCALAS DE LEITURA — Por Comunidade
+    // =========================================================================
+    if (tabId === "escalas") {
+      const lista = await store.list("escalas", forceRefresh).catch(() => []);
+      body.innerHTML = `
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>📖 Cadastrar Escala Litúrgica</h3></div>
+          <form id="f-escala">
+            <div class="adm-grid-form">
+              <div class="field"><label>Comunidade *</label>
+                <select name="comunidadeId" required>
+                  ${COMUNIDADES_BASE.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field"><label>Data *</label><input type="date" name="data" required></div>
+              <div class="field"><label>Celebração *</label><input name="celebracao" required placeholder="Ex: 14º Domingo Comum"></div>
+              <div class="field"><label>Cor Litúrgica</label>
+                <select name="cor"><option>Verde</option><option>Branco</option><option>Roxo</option><option>Vermelho</option><option>Rosa</option></select>
+              </div>
+              <div class="field"><label>Comentários</label><input name="comentarios"></div>
+              <div class="field"><label>1ª Leitura</label><input name="leitura1"></div>
+              <div class="field"><label>2ª Leitura</label><input name="leitura2"></div>
+            </div>
+            <button class="btn small" type="submit">+ Cadastrar na Escala</button>
+          </form>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>Escalas Cadastradas (${lista.length})</h3></div>
+          <div class="adm-wrap">
+            <table class="adm-table">
+              <thead><tr><th>Comunidade</th><th>Data</th><th>Celebração</th><th>Leitores</th><th></th></tr></thead>
+              <tbody>
+                ${lista.map(e => `<tr>
+                  <td>${esc(e.comunidadeId)}</td>
+                  <td>${fmtDataBR(e.data)}</td>
+                  <td>${esc(e.celebracao)} (${esc(e.cor || "")})</td>
+                  <td>${esc([e.comentarios, e.leitura1, e.leitura2].filter(Boolean).join(", "))}</td>
+                  <td><button class="adm-btn-danger" data-del="${esc(e.id)}">Excluir</button></td>
+                </tr>`).join("") || `<tr><td colspan="5" class="muted">Nenhuma escala cadastrada.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      body.querySelector("#f-escala").onsubmit = async e => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(e.target));
+        await store.add("escalas", { ...d, criadoEm: new Date().toISOString() });
+        toast("Escala cadastrada!");
+        await reload?.();
+        renderAba("escalas", true);
+      };
+      body.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = async () => { await store.remove("escalas", b.dataset.del); await reload?.(); renderAba("escalas", true); };
+      });
+      return;
+    }
+
+    // =========================================================================
+    //  9. HORÁRIOS E MISSAS — Cadastro + Alteração por Comunidade
+    // =========================================================================
     if (tabId === "horarios") {
       const lista = await store.list("horarios", forceRefresh).catch(() => []);
-      const base = lista.length ? lista : HORARIOS_PADRAO;
-      body.innerHTML = `<div class="adm-card"><div class="adm-card-head"><h3>🕐 Horários (${base.length})</h3></div>${base.map(h => `<div class="adm-list-row"><div><strong>${esc(h.tipo)}</strong> — ${esc(h.local)} · ${esc(h.horarios)}</div></div>`).join("")}</div>`;
+      const base = lista.length ? lista : (HORARIOS_PADRAO || []);
+      const edit = editHorarioId ? lista.find(h => h.id === editHorarioId) : null;
+
+      body.innerHTML = `
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>🕐 ${edit ? "Editar Horário / Missa" : "Cadastrar Horário / Missa"}</h3></div>
+          <form id="f-horario">
+            <div class="adm-grid-form">
+              <div class="field"><label>Tipo *</label>
+                <select name="tipo">
+                  ${["Missa","Confissão","Adoração ao Santíssimo","Secretaria"].map(t => `<option ${edit?.tipo === t ? "selected" : ""}>${t}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field"><label>Comunidade / Local *</label>
+                <select name="local">
+                  ${COMUNIDADES_BASE.map(c => `<option value="${esc(c.nome)}" ${edit?.local === c.nome ? "selected" : ""}>${esc(c.nome)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field"><label>Horários *</label><input name="horarios" value="${esc(edit?.horarios || "")}" required placeholder="Ex: 08h, 10h e 18h"></div>
+              <div class="field"><label>Observação</label><input name="obs" value="${esc(edit?.obs || "")}"></div>
+            </div>
+            <div class="field">
+              <label>Dias da Semana</label>
+              <div class="checks">
+                ${DIAS_SEMANA.map((d, i) => `<label><input type="checkbox" name="dias" value="${i}" ${(edit?.dias || [0]).includes(i) ? "checked" : ""}> ${d.slice(0, 3)}</label>`).join("")}
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn small" type="submit">${edit ? "Salvar Alteração" : "+ Cadastrar Horário"}</button>
+              ${edit ? `<button class="btn small ghost" type="button" id="btn-cancel-hor">Cancelar</button>` : ""}
+            </div>
+          </form>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>Horários (${base.length})</h3></div>
+          ${base.map(h => `
+            <div class="adm-list-row">
+              <div><strong>${esc(h.tipo)}</strong> — <span class="adm-role-pill">${esc(h.local)}</span>
+                <div class="muted">${(h.dias || []).map(i => DIAS_SEMANA[i]).join(", ")}: ${esc(h.horarios)} ${h.obs ? "(" + esc(h.obs) + ")" : ""}</div>
+              </div>
+              ${h.id ? `<div class="row">
+                <button class="adm-btn-soft" data-edit-hor="${esc(h.id)}">✏️ Editar</button>
+                <button class="adm-btn-danger" data-del="${esc(h.id)}">Excluir</button>
+              </div>` : ""}
+            </div>`).join("")}
+        </div>`;
+
+      const btnCancel = body.querySelector("#btn-cancel-hor");
+      if (btnCancel) btnCancel.onclick = () => { editHorarioId = null; renderAba("horarios", false); };
+
+      body.querySelector("#f-horario").onsubmit = async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const d = Object.fromEntries(fd);
+        const dias = fd.getAll("dias").map(Number);
+        const payload = { tipo: d.tipo, local: d.local, horarios: d.horarios, obs: d.obs || "", dias };
+        if (editHorarioId) {
+          await salvarRegistroFirestore("horarios", editHorarioId, payload, lista);
+          editHorarioId = null;
+          toast("Horário alterado!");
+        } else {
+          await store.add("horarios", payload);
+          toast("Horário cadastrado!");
+        }
+        await reload?.();
+        renderAba("horarios", true);
+      };
+      body.querySelectorAll("[data-edit-hor]").forEach(b => {
+        b.onclick = () => { editHorarioId = b.dataset.editHor; renderAba("horarios", false); };
+      });
+      body.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = async () => { await store.remove("horarios", b.dataset.del); await reload?.(); renderAba("horarios", true); };
+      });
       return;
     }
 
+    // =========================================================================
+    //  10. PASTORAIS E MOVIMENTOS — Grade com Ícones + Upload na Galeria
+    // =========================================================================
     if (tabId === "pastorais") {
       const lista = await store.list("pastorais", forceRefresh).catch(() => []);
-      const base = lista.length ? lista : PASTORAIS_PADRAO;
-      body.innerHTML = `<div class="adm-card"><div class="adm-card-head"><h3>👥 Pastorais (${base.length})</h3></div>${base.map(p => `<div class="adm-list-row"><div><strong>${esc(p.nome)}</strong></div></div>`).join("")}</div>`;
+      const base = lista.length ? lista : (PASTORAIS_PADRAO || []);
+
+      body.innerHTML = `
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>👥 Cadastrar Pastoral / Movimento</h3></div>
+          <form id="f-pastoral">
+            <div class="adm-grid-form">
+              <div class="field"><label>Ícone (emoji) *</label><input name="icone" value="✝️" required></div>
+              <div class="field"><label>Nome da Pastoral *</label><input name="nome" required></div>
+              <div class="field"><label>Horário / Encontros</label><input name="horario"></div>
+              <div class="field"><label>Contato</label><input name="contato"></div>
+            </div>
+            <div class="field"><label>Descrição / Informações Gerais *</label><textarea name="descricao" required></textarea></div>
+            <div class="field"><label>Destaque para Avisos (opcional)</label><input name="avisoDestaque" placeholder="Ex: Inscrições abertas até sexta!"></div>
+            <div class="field">
+              <label>Upload de Foto (vinculada automaticamente à Galeria)</label>
+              <input type="file" id="inp-pastoral-foto" accept="image/*">
+            </div>
+            <button class="btn small" type="submit">+ Cadastrar Pastoral</button>
+          </form>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>Pastorais (${base.length})</h3></div>
+          <div class="pastoral-grid">
+            ${base.map(p => `
+              <div class="card pastoral-card">
+                <div class="pastoral-ico">${esc(p.icone || "✝️")}</div>
+                <h4>${esc(p.nome)}</h4>
+                <p class="muted">${esc(p.descricao || "")}</p>
+                ${p.avisoDestaque ? `<div class="pastoral-aviso">📌 ${esc(p.avisoDestaque)}</div>` : ""}
+                ${p.id ? `<button class="adm-btn-danger" style="margin-top:auto" data-del="${esc(p.id)}">Excluir</button>` : ""}
+              </div>`).join("")}
+          </div>
+        </div>`;
+
+      body.querySelector("#f-pastoral").onsubmit = async e => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(e.target));
+        const { data } = await lerArquivoBase64(body.querySelector("#inp-pastoral-foto"));
+        await store.add("pastorais", {
+          icone: d.icone, nome: d.nome, descricao: d.descricao,
+          horario: d.horario || "", contato: d.contato || "", avisoDestaque: d.avisoDestaque || ""
+        });
+        if (data) {
+          await store.add("galeria", { img: data, legenda: d.avisoDestaque || d.descricao, origem: d.nome, criadoEm: new Date().toISOString() });
+        }
+        toast("Pastoral cadastrada" + (data ? " e foto enviada para a Galeria!" : "!"));
+        await reload?.();
+        renderAba("pastorais", true);
+      };
+      body.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = async () => { await store.remove("pastorais", b.dataset.del); await reload?.(); renderAba("pastorais", true); };
+      });
       return;
     }
 
+    // =========================================================================
+    //  11. GALERIA — Upload + Layout Estilo Instagram
+    // =========================================================================
+    if (tabId === "galeria") {
+      const lista = await store.list("galeria", forceRefresh).catch(() => []);
+      body.innerHTML = `
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>📷 Publicar na Galeria (Estilo Instagram)</h3></div>
+          <form id="f-galeria">
+            <div class="adm-grid-form">
+              <div class="field"><label>Upload da Foto *</label><input type="file" id="inp-gal-file" accept="image/*" required></div>
+              <div class="field"><label>Origem / Pastoral (opcional)</label><input name="origem" placeholder="Ex: Catequese, Matriz..."></div>
+            </div>
+            <div class="field"><label>Legenda / Informações</label><input name="legenda" placeholder="Conte um pouco sobre este momento..."></div>
+            <button class="btn small" type="submit">+ Publicar na Galeria</button>
+          </form>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-head"><h3>Fotos (${lista.length})</h3></div>
+          <div class="ig-grid">
+            ${lista.map(f => `
+              <div class="ig-card">
+                <img src="${esc(f.img)}" alt="${esc(f.legenda || "")}">
+                <div class="ig-overlay">
+                  <strong>${esc(f.origem || "Paróquia Dom Bosco")}</strong>
+                  <p>${esc(f.legenda || "")}</p>
+                  <button class="adm-btn-danger" style="margin-top:.35rem;padding:.2rem .5rem;font-size:.7rem" data-del="${esc(f.id)}">Excluir</button>
+                </div>
+              </div>`).join("") || `<p class="muted">Nenhuma foto publicada.</p>`}
+          </div>
+        </div>`;
+
+      body.querySelector("#f-galeria").onsubmit = async e => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(e.target));
+        const { data } = await lerArquivoBase64(body.querySelector("#inp-gal-file"));
+        if (!data) return toast("Selecione uma imagem.");
+        await store.add("galeria", { img: data, legenda: d.legenda || "", origem: d.origem || "Paróquia Dom Bosco", criadoEm: new Date().toISOString() });
+        toast("Foto publicada na Galeria!");
+        await reload?.();
+        renderAba("galeria", true);
+      };
+      body.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = async () => { await store.remove("galeria", b.dataset.del); await reload?.(); renderAba("galeria", true); };
+      });
+      return;
+    }
+
+    // =========================================================================
+    //  12. INSCRITOS (NEWSLETTER) — Impressão Timbrada + Exportar Planilha CSV
+    // =========================================================================
+    if (tabId === "newsletter") {
+      const lista = await store.list("newsletter", forceRefresh).catch(() => []);
+      body.innerHTML = `
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <h3>✉️ Inscritos (${lista.length})</h3>
+            <div class="row">
+              <button class="btn small" id="btn-print-inscritos">🖨️ Imprimir Timbrado</button>
+              <button class="btn small dark" id="btn-export-csv">📊 Exportar Planilha (.csv)</button>
+            </div>
+          </div>
+          ${lista.map(it => `
+            <div class="adm-list-row">
+              <div><strong>${esc(it.email)}</strong></div>
+              <button class="adm-btn-danger" data-del="${esc(it.id)}">Excluir</button>
+            </div>`).join("") || `<p class="muted">Nenhum inscrito.</p>`}
+        </div>`;
+
+      body.querySelector("#btn-print-inscritos").onclick = () => {
+        const rows = lista.map((n, idx) => `<tr><td>${idx + 1}</td><td>${esc(n.email)}</td></tr>`).join("");
+        imprimirTimbrado("Lista de Inscritos (E-mail)", `<table><thead><tr><th>#</th><th>E-mail</th></tr></thead><tbody>${rows || "<tr><td colspan='2'>Sem inscritos.</td></tr>"}</tbody></table>`, esc);
+      };
+      body.querySelector("#btn-export-csv").onclick = () => {
+        const csv = "Email\n" + lista.map(n => `"${String(n.email).replace(/"/g, '""')}"`).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = "inscritos-paroquia-dom-bosco.csv";
+        a.click();
+      };
+      body.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = async () => { await store.remove("newsletter", b.dataset.del); await reload?.(); renderAba("newsletter", true); };
+      });
+      return;
+    }
+
+    // =========================================================================
+    //  13. CONFIGURAÇÕES E PIX
+    // =========================================================================
     if (tabId === "config") {
       const site = await store.getSite(forceRefresh).catch(() => ({}));
       body.innerHTML = `
