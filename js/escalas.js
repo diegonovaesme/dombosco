@@ -1,5 +1,208 @@
 import * as store from "./store.js";
 
+const MESES_EXTENSO = [
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+];
+
+const esc = s =>
+  String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+
+function injetarEstilosEscalas() {
+  if (document.getElementById("psjb-escalas-css")) return;
+  const st = document.createElement("style");
+  st.id = "psjb-escalas-css";
+  st.textContent = `
+    .esc-bloco-mes {
+      margin-top: .7rem;
+      border: 1px solid rgba(201, 143, 10, .3);
+      border-radius: 14px;
+      background: #fffdf8;
+      overflow: hidden;
+    }
+    .esc-mes-titulo {
+      background: #12151C;
+      color: #F4C44E;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: .9rem;
+      font-weight: 700;
+      padding: .48rem .85rem;
+      letter-spacing: .03em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .esc-table-wrap {
+      overflow-x: auto;
+    }
+    .esc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .84rem;
+    }
+    .esc-table th {
+      background: #f7f3e8;
+      color: #3a3220;
+      font-weight: 800;
+      text-align: left;
+      padding: .48rem .6rem;
+      border-bottom: 1px solid rgba(201, 143, 10, .28);
+      white-space: nowrap;
+    }
+    .esc-table td {
+      padding: .5rem .6rem;
+      border-bottom: 1px solid rgba(18, 21, 28, .08);
+      vertical-align: top;
+      color: #1f1b14;
+    }
+    .esc-table tr:last-child td {
+      border-bottom: 0;
+    }
+    .esc-cor-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: -1px;
+      border: 1px solid rgba(0, 0, 0, .25);
+    }
+    .esc-cor-verde { background: #2e7d32; }
+    .esc-cor-branco { background: #fff8e1; }
+    .esc-cor-roxo { background: #6a1b9a; }
+    .esc-cor-vermelho { background: #c62828; }
+    .esc-cor-rosa { background: #ad1457; }
+    .esc-vazio {
+      font-size: .86rem;
+      color: #665c49;
+      padding: .35rem 0;
+    }
+  `;
+  document.head.appendChild(st);
+}
+
+function normalizarComunidadeId(valor) {
+  const t = String(valor || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  if (t.includes("catarina") || t.includes("herplin")) return "santa-catarina";
+  if (t.includes("fatima") || t.includes("manaca")) return "fatima";
+  return "matriz";
+}
+
+function fmtDataCurta(iso) {
+  if (!iso) return "";
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}` : iso;
+}
+
+function classeCor(cor) {
+  const c = String(cor || "verde")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (["verde", "branco", "roxo", "vermelho", "rosa"].includes(c)) return `esc-cor-${c}`;
+  return "esc-cor-verde";
+}
+
+/**
+ * Renderiza a escala litúrgica de uma comunidade dentro do elemento informado.
+ * Mantém compatibilidade com o bloco `.com-escalas` do app.js.
+ */
+export async function renderEscalasComunidade(container, comunidadeNomeOuId) {
+  if (!container) return;
+  injetarEstilosEscalas();
+
+  const alvoId = normalizarComunidadeId(comunidadeNomeOuId);
+  let todas = [];
+
+  try {
+    todas = await store.list("escalas");
+  } catch {
+    todas = [];
+  }
+
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+
+  // Filtra apenas a comunidade correta e datas futuras/hoje
+  const filtradas = (Array.isArray(todas) ? todas : [])
+    .filter(item => {
+      if (!item || !item.data) return false;
+      const itemComId = normalizarComunidadeId(item.comunidadeId || item.comunidade || item.local);
+      if (itemComId !== alvoId) return false;
+
+      const dt = new Date(`${String(item.data).slice(0, 10)}T00:00:00`);
+      return !isNaN(dt) && dt >= hoje;
+    })
+    .sort((a, b) => String(a.data).localeCompare(String(b.data)));
+
+  if (!filtradas.length) {
+    container.innerHTML = `<p class="esc-vazio">Nenhuma escala próxima publicada para esta comunidade.</p>`;
+    return;
+  }
+
+  // Agrupa por Ano-Mês (ex.: 2027-01)
+  const porMes = {};
+  filtradas.forEach(item => {
+    const chave = String(item.data).slice(0, 7);
+    (porMes[chave] ||= []).push(item);
+  });
+
+  container.innerHTML = Object.entries(porMes)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([chave, itens]) => {
+      const [ano, mesNum] = chave.split("-");
+      const nomeMes = MESES_EXTENSO[Number(mesNum) - 1] || mesNum;
+
+      const linhas = itens.map(e => `
+        <tr data-data="${esc(String(e.data).slice(0, 10))}">
+          <td><b>${esc(fmtDataCurta(e.data))}</b></td>
+          <td>
+            <span class="esc-cor-dot ${classeCor(e.cor)}" title="${esc(e.cor || "Verde")}"></span>
+            ${esc(e.celebracao || "Celebração")}
+          </td>
+          <td>${esc(e.comentarios || "—")}</td>
+          <td>${esc(e.leitura1 || "—")}</td>
+          <td>${esc(e.leitura2 || "—")}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <div class="bloco-mes esc-bloco-mes">
+          <div class="esc-mes-titulo">
+            <span>📅 ${esc(nomeMes)} de ${esc(ano)}</span>
+            <span style="font-family:system-ui,sans-serif;font-size:.74rem;opacity:.85">${itens.length} celebração(ões)</span>
+          </div>
+          <div class="esc-table-wrap">
+            <table class="esc-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Celebração</th>
+                  <th>Coment.</th>
+                  <th>1ª Leitura</th>
+                  <th>2ª Leitura</th>
+                </tr>
+              </thead>
+              <tbody>${linhas}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+import * as store from "./store.js";
+
 const CORES_VALIDAS = new Set(["branco", "verde", "roxo", "vermelho", "rosa", "preto"]);
 
 function normalizarCor(cor) {
