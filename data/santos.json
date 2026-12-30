@@ -1,0 +1,278 @@
+{
+  "01-01": {
+    "nome": "Santa Maria, Mãe de Deus",
+    "titulo": "Solenidade da Maternidade Divina",
+    "wiki": "Virgem Maria",
+    "historia": "Celebrada no oitavo dia do Natal, esta solenidade honra a Virgem Maria como Theotókos (Mãe de Deus), título proclamado solenemente no Concílio de Éfeso em 431. Ao gerar Jesus Cristo, verdadeiro Deus e verdadeiro homem, Maria tornou-se modelo de fé e mãe espiritual de toda a Igreja."
+  },
+  "01-02": {
+    "nome": "São Basílio Magno e São Gregório Nazianzeno",
+    "titulo": "Bispos e Doutores da Igreja",
+    "wiki": "Basílio de Cesareia",
+    "historia": "Amigos inseparáveis desde os estudos em Atenas no século IV, defenderam com brilhantismo a fé na Santíssima Trindade contra a heresia ariana. Basílio organizou a vida monástica no Oriente e criou hospitais para os pobres; Gregório destacou-se como o 'Teólogo' por seus discursos profundos."
+  },
+  "01-20": {
+    "nome": "São Sebastião",
+    "titulo": "Mártir",
+    "wiki": "São Sebastião",
+    "historia": "Oficial da guarda pretoriana do imperador Diocleciano no século III, usava sua posição para confortar cristãos presos. Denunciado por sua fé, sobreviveu ao suplício das flechas graças aos cuidados de Santa Irene, mas voltou a confrontar o imperador e foi martirizado a pauladas em Roma."
+  },
+  "01-21": {
+    "nome": "Santa Inês",
+    "titulo": "Virgem e Mártir",
+    "wiki": "Inês de Roma",
+    "historia": "Jovem romana de apenas 12 ou 13 anos que consagrou sua virgindade a Cristo durante a perseguição de Diocleciano. Recusou propostas de casamento dos filhos de nobres romanos e enfrentou o martírio com serenidade exemplar, tornando-se símbolo de pureza e fortaleza."
+  },
+  "01-24": {
+    "nome": "São Francisco de Sales",
+    "titulo": "Bispo e Doutor da Igreja",
+    "wiki": "Francisco de Sales",
+    "historia": "Bispo de Genebra entre os séculos XVI e XVII, reconduziu milhares de fiéis à Igreja Católica através da doçura, da paciência e de folhetos impressos distribuídos de porta em porta. Autor de 'Introdução à Vida Devota', é o padroeiro dos jornalistas e escritores, e inspirou diretamente São João Bosco."
+  },
+  "01-25": {
+    "nome": "Conversão de São Paulo Apóstolo",
+    "titulo": "Festa Litúrgica",
+    "wiki": "Paulo de Tarso",
+    "historia": "Perseguidor implacável dos primeiros cristãos, Saulo de Tarso foi derrubado por uma luz intensa a caminho de Damasco ao ouvir a voz de Cristo ressuscitado. Batizado e transformado em apóstolo, percorreu o Império Romano anunciando o Evangelho aos gentios até o martírio em Roma."
+  },
+  "01-28": {
+    "nome": "São Tomás de Aquino",
+    "titulo": "Presbítero e Doutor da Igreja",
+    "wiki": "Tomás de Aquino",
+    "historia": "Frade dominicano italiano do século XIII, conhecido como 'Doutor Angélico'. Harmonizou a filosofia aristotélica com a revelação cristã na monumental obra 'Suma Teológica' e compôs belíssimos hinos eucarísticos, como o 'Tantum Ergo' e o 'Pange Lingua'."
+  },
+  "01-31": {
+    "nome": "São João Bosco (Dom Bosco)",
+    "titulo": "Presbítero e Fundador · Nosso Padroeiro",
+    "wiki": "João Bosco",
+    "historia": "Sacerdote italiano (1815–1888), fundador da Congregação Salesiana e das Filhas de Maria Auxiliadora. Dedicou toda a vida ao acolhimento, educação e evangelização dos jovens pobres de Turim por meio do Sistema Preventivo, baseado na razão, na religião e na amorevolezza."
+  },
+  "02-02": {
+    "nome": "Apresentação do Senhor (Nossa Senhora dos Navegantes)",
+    "titulo": "Festa Litúrgica",
+    "wiki": "Apresentação de Jesus no Templo",
+    "historia": "Quarenta dias após o Natal, José e Maria levaram o Menino Jesus ao Templo de Jerusalém, cumprindo a Lei de Moisés. O idoso Simeão tomou o Menino nos braços e o proclamou 'Luz para iluminar as nações', originando a tradicional bênção das velas (Candelária)."
+  },
+  "02-03": {
+    "nome": "São Brás",
+    "titulo": "Bispo e Mártir",
+    "wiki": "São Brás",
+    "historia": "Médico e bispo de Sebaste, na Armênia, no século IV. Durante o caminho para o martírio, salvou milagrosamente um menino que engasgara com uma espinha de peixe, razão pela qual a Igreja concede neste dia a tradicional bênção das gargantas."
+  },
+  "02-11": {
+    "nome": "Nossa Senhora de Lourdes",
+    "titulo": "Memória Facultativa",
+    "wiki": "Nossa Senhora de Lourdes",
+    "historia": "Em 1858, a Virgem Maria apareceu 18 vezes à jovem Santa Bernadette Soubirous na gruta de Massabielle, na França, apresentando-se como 'A Imaculada Conceição' e fazendo brotar uma fonte de água milagrosa ligada a inúmeras curas físicas e espirituais."
+  },
+  "03-19": {
+    "nome": "São José, Esposo da Bem-Aventurada Virgem Maria",
+    "titulo": "Solenidade",
+    "wiki": "São José",
+    "historia": "Descendente da casa de Davi e carpinteiro em Nazaré, José foi escolhido por Deus para ser o esposo castíssimo de Maria e o pai adotivo de Jesus. Homem justo e silencioso, protegeu a Sagrada Família na fuga para o Egito e educou o Filho de Deus no trabalho."
+  },
+  "03-25": {
+    "nome": "Anunciação do Senhor",
+    "titulo": "Solenidade",
+    "wiki": "Anunciação",
+    "historia": "Celebra o momento em que o Arcanjo Gabriel anunciou à Virgem Maria em Nazaré que ela conceberia o Filho do Altíssimo pelo poder do Espírito Santo. Com o seu 'Faça-se em mim segundo a tua palavra', iniciou-se a encarnação do Verbo no seio materno."
+  },
+  "04-23": {
+    "nome": "São Jorge",
+    "titulo": "Mártir",
+    "wiki": "São Jorge",
+    "historia": "Soldado romano originário da Capadócia no século III, recusou-se a renunciar à fé cristã diante do imperador Diocleciano, distribuindo seus bens aos pobres e suportando terríveis torturas antes de ser decapitado. Simboliza a vitória da fé sobre o mal."
+  },
+  "04-29": {
+    "nome": "Santa Catarina de Sena",
+    "titulo": "Virgem e Doutora da Igreja · Padroeira de Comunidade",
+    "wiki": "Catarina de Sena",
+    "historia": "Mística dominicana italiana do século XIV (1347–1380). Mesmo sem instrução formal, ditou cartas espirituais e o livro 'O Diálogo', cuidou dos enfermos da peste e convenceu o Papa Gregório XI a retornar de Avinhão para Roma, restaurando a unidade da Igreja."
+  },
+  "05-01": {
+    "nome": "São José Operário",
+    "titulo": "Memória Facultativa",
+    "wiki": "São José",
+    "historia": "Instituída pelo Papa Pio XII em 1955 para santificar o mundo do trabalho, esta memória apresenta São José como modelo de dignidade humana, honestidade e sustento familiar através do labor diário na oficina de Nazaré."
+  },
+  "05-13": {
+    "nome": "Nossa Senhora de Fátima",
+    "titulo": "Memória Facultativa · Padroeira de Comunidade",
+    "wiki": "Nossa Senhora de Fátima",
+    "historia": "Entre maio e outubro de 1917, a Virgem Maria apareceu aos três pastorinhos — Lúcia, Francisco e Jacinta — na Cova da Iria, em Portugal, pedindo a oração diária do Terço, a penitência pela conversão dos pecadores e a consagração ao seu Imaculado Coração."
+  },
+  "05-22": {
+    "nome": "Santa Rita de Cássia",
+    "titulo": "Religiosa",
+    "wiki": "Rita de Cássia",
+    "historia": "Esposa, mãe e posteriormente monja agostiniana italiana (1381–1457). Enfrentou o assassinato do marido, perdoou os algozes e recebeu na testa um estigma da coroa de espinhos de Cristo. É invocada como a santa das causas impossíveis."
+  },
+  "05-24": {
+    "nome": "Nossa Senhora Auxiliadora",
+    "titulo": "Festa Litúrgica",
+    "wiki": "Nossa Senhora Auxiliadora",
+    "historia": "Título mariano difundido por São João Bosco, que atribuía à proteção de Maria Auxiliadora todos os milagres de sua obra educativa e missionária, construindo em sua honra a imponente Basílica de Maria Auxiliadora em Turim."
+  },
+  "06-13": {
+    "nome": "Santo Antônio de Pádua",
+    "titulo": "Presbítero e Doutor da Igreja",
+    "wiki": "António de Lisboa",
+    "historia": "Nascido em Lisboa (1195) e falecido em Pádua (1231), ingressou na Ordem Franciscana e tornou-se o maior pregador de seu tempo. Defensor incansável dos pobres contra a usura, é conhecido como o 'Santo dos Milagres' e padroeiro dos humildes."
+  },
+  "06-24": {
+    "nome": "Natividade de São João Batista",
+    "titulo": "Solenidade",
+    "wiki": "João Batista",
+    "historia": "Filho de Zacarias e Isabel, João foi santificado ainda no ventre materno na visitação de Maria. Viveu no deserto pregando o batismo de penitência, batizou Jesus no rio Jordão e apontou-o como 'o Cordeiro de Deus que tira o pecado do mundo'."
+  },
+  "06-29": {
+    "nome": "São Pedro e São Paulo",
+    "titulo": "Solenidade dos Apóstolos",
+    "wiki": "São Pedro",
+    "historia": "Colunas da Igreja de Roma: Pedro, o pescador da Galileia escolhido por Jesus como pedra fundamental da Igreja, e Paulo, o apóstolo dos gentios. Ambos testemunharam sua fidelidade a Cristo com o martírio em Roma sob o imperador Nero."
+  },
+  "07-11": {
+    "nome": "São Bento",
+    "titulo": "Abade · Padroeiro da Europa",
+    "wiki": "Bento de Núrsia",
+    "historia": "Fundador da Ordem Beneditina no século VI, escreveu a célebre Regra resumida no lema 'Ora et Labora' (Reza e Trabalha). Seus mosteiros preservaram a cultura, a fé e a caridade cristã durante a transição para a Idade Média."
+  },
+  "07-16": {
+    "nome": "Nossa Senhora do Carmo",
+    "titulo": "Memória Facultativa",
+    "wiki": "Nossa Senhora do Carmo",
+    "historia": "Celebra a proteção da Virgem Maria sobre os eremitas do Monte Carmelo e a entrega do Santo Escapulário a São Simão Stock em 1251, como sinal de aliança, consagração filial e proteção espiritual."
+  },
+  "07-26": {
+    "nome": "São Joaquim e Sant'Ana",
+    "titulo": "Pais da Bem-Aventurada Virgem Maria",
+    "wiki": "Santa Ana (mãe de Maria)",
+    "historia": "Avós maternos de Jesus Cristo, transmitiram à Virgem Maria o amor às Escrituras, a piedade fiel e a esperança na vinda do Messias. São celebrados como padroeiros dos avós e das famílias."
+  },
+  "08-04": {
+    "nome": "São João Maria Vianney (Cura d'Ars)",
+    "titulo": "Presbítero · Padroeiro dos Párocos",
+    "wiki": "João Maria Vianney",
+    "historia": "Sacerdote francês do século XIX (1786–1859) que transformou a pequena aldeia de Ars através da oração intensa, da penitência e do atendimento no confessionário por até 16 horas diárias, atraindo peregrinos de toda a Europa."
+  },
+  "08-11": {
+    "nome": "Santa Clara de Assis",
+    "titulo": "Virgem",
+    "wiki": "Clara de Assis",
+    "historia": "Discípula fiel de São Francisco de Assis, abandonou a riqueza familiar para fundar a Ordem das Irmãs Clarissas no século XIII. Destacou-se pela pobreza radical e por afastar invasores do convento erguendo o ostensório com o Santíssimo Sacramento."
+  },
+  "08-15": {
+    "nome": "Assunção da Bem-Aventurada Virgem Maria",
+    "titulo": "Solenidade",
+    "wiki": "Assunção de Maria",
+    "historia": "Dogma proclamado pelo Papa Pio XII em 1950, ensina que a Virgem Maria, terminado o curso de sua vida terrestre, foi elevada em corpo e alma à glória celestial como primícia da ressurreição prometida aos fiéis."
+  },
+  "08-28": {
+    "nome": "Santo Agostinho",
+    "titulo": "Bispo e Doutor da Igreja",
+    "wiki": "Agostinho de Hipona",
+    "historia": "Após uma juventude marcada por buscas filosóficas e inquietude, converteu-se em Milão pelas orações de sua mãe, Santa Mônica, e pela pregação de Santo Ambrósio. Tornou-se bispo de Hipona e um dos maiores teólogos do cristianismo."
+  },
+  "09-23": {
+    "nome": "São Pio de Pietrelcina (Padre Pio)",
+    "titulo": "Presbítero",
+    "wiki": "Pio de Pietrelcina",
+    "historia": "Frade capuchinho italiano (1887–1968) que trouxe no corpo os estigmas visíveis da Paixão de Cristo por cinquenta anos. Dedicou sua vida à celebração fervorosa da Missa, à direção espiritual e à fundação do hospital Casa Alívio do Sofrimento."
+  },
+  "09-29": {
+    "nome": "Santos Arcanjos Miguel, Gabriel e Rafael",
+    "titulo": "Festa Litúrgica",
+    "wiki": "Arcanjo Miguel",
+    "historia": "Celebra os três arcanjos mencionados nas Sagradas Escrituras: Miguel ('Quem como Deus?'), defensor do povo de Deus; Gabriel ('Força de Deus'), mensageiro da Encarnação; e Rafael ('Deus cura'), guia e protetor nos caminhos."
+  },
+  "10-01": {
+    "nome": "Santa Teresinha do Menino Jesus",
+    "titulo": "Virgem e Doutora da Igreja · Padroeira das Missões",
+    "wiki": "Teresa de Lisieux",
+    "historia": "Carmelita francesa falecida aos 24 anos em 1897. Ensinou a 'Pequena Via' da infância espiritual — fazer as coisas ordinárias com extraordinário amor — e ofereceu suas orações pelo trabalho dos missionários em todo o mundo."
+  },
+  "10-04": {
+    "nome": "São Francisco de Assis",
+    "titulo": "Religioso",
+    "wiki": "Francisco de Assis",
+    "historia": "Filho de um rico comerciante de Assis (1182–1226), despojou-se de tudo para seguir o Evangelho na pobreza radical e na fraternidade com toda a criação. Fundou a Ordem dos Frades Menores e recebeu os estigmas de Cristo no Monte Alverne."
+  },
+  "10-12": {
+    "nome": "Nossa Senhora da Conceição Aparecida",
+    "titulo": "Solenidade · Rainha e Padroeira do Brasil",
+    "wiki": "Nossa Senhora da Conceição Aparecida",
+    "historia": "Em outubro de 1717, três pescadores encontraram nas águas do rio Paraíba do Sul o corpo e depois a cabeça de uma pequena imagem de terracota da Imaculada Conceição, seguida de uma pesca milagrosa. Desde então, tornou-se o coração espiritual do povo brasileiro."
+  },
+  "10-22": {
+    "nome": "São João Paulo II",
+    "titulo": "Papa",
+    "wiki": "Papa João Paulo II",
+    "historia": "Karol Wojtyła, nascido na Polônia, governou a Igreja de 1978 a 2005. Peregrino incansável em mais de 120 países, instituiu as Jornadas Mundiais da Juventude, promulgou o Catecismo da Igreja Católica e testemunhou a fé com coragem até o fim da vida."
+  },
+  "11-01": {
+    "nome": "Todos os Santos",
+    "titulo": "Solenidade",
+    "wiki": "Dia de Todos os Santos",
+    "historia": "Festa que celebra a multidão incontável de homens e mulheres de todos os tempos e nações que já contemplam a face de Deus no Céu — tanto os canonizados oficialmente quanto os santos anônimos do cotidiano."
+  },
+  "11-02": {
+    "nome": "Comemoração de Todos os Fiéis Defuntos (Finados)",
+    "titulo": "Comemoração Litúrgica",
+    "wiki": "Dia dos Fiéis Defuntos",
+    "historia": "Dia dedicado pela Igreja à oração e ao sufrágio pelas almas do Purgatório, reafirmando a fé na comunhão dos santos, na misericórdia divina e na esperança da ressurreição final."
+  },
+  "11-22": {
+    "nome": "Santa Cecília",
+    "titulo": "Virgem e Mártir · Padroeira dos Músicos",
+    "wiki": "Santa Cecília",
+    "historia": "Jovem patrícia romana do século III que cantava louvores a Deus em seu coração durante o próprio banquete nupcial e converteu seu esposo Valeriano antes de sofrer o martírio. É venerada em toda a Igreja como padroeira da música sacra."
+  },
+  "12-03": {
+    "nome": "São Francisco Xavier",
+    "titulo": "Presbítero · Padroeiro das Missões",
+    "wiki": "Francisco Xavier",
+    "historia": "Cofundador da Companhia de Jesus ao lado de Santo Inácio de Loyola, evangelizou a Índia, Malaca e o Japão no século XVI, batizando dezenas de milhares de pessoas antes de falecer às portas da China."
+  },
+  "12-04": {
+    "nome": "Santa Bárbara e São João Damasceno",
+    "titulo": "Mártir / Presbítero e Doutor da Igreja",
+    "wiki": "Santa Bárbara",
+    "historia": "Santa Bárbara foi martirizada na Nicomédia no século III por manter sua fé cristã mesmo encerrada numa torre pelo próprio pai; é invocada contra raios e tempestades. São João Damasceno defendeu o culto às imagens sagradas no século VIII."
+  },
+  "12-05": {
+    "nome": "São Sabas",
+    "titulo": "Abade",
+    "wiki": "Sabas, o Santificado",
+    "historia": "Monge oriundo da Capadócia (439–532), fundou diversos mosteiros no deserto da Judeia — entre eles a célebre Grande Laura de Mar Saba — e organizou a liturgia monástica de Jerusalém, sendo um dos pilares do monaquismo oriental."
+  },
+  "12-06": {
+    "nome": "São Nicolau de Mira",
+    "titulo": "Bispo",
+    "wiki": "São Nicolau",
+    "historia": "Bispo de Mira (atual Turquia) no século IV, participou do Concílio de Niceia e ficou célebre por sua caridade secreta em socorro aos pobres, crianças e marinheiros, dando origem à tradição natalina de troca de presentes."
+  },
+  "12-08": {
+    "nome": "Imaculada Conceição da Bem-Aventurada Virgem Maria",
+    "titulo": "Solenidade",
+    "wiki": "Imaculada Conceição",
+    "historia": "Dogma definido pelo Papa Pio IX em 1854, proclama que a Virgem Maria foi preservada imune de toda mancha do pecado original desde o primeiro instante de sua concepção, em previsão dos méritos redentores de seu Filho Jesus."
+  },
+  "12-12": {
+    "nome": "Nossa Senhora de Guadalupe",
+    "titulo": "Festa Litúrgica · Padroeira da América Latina",
+    "wiki": "Nossa Senhora de Guadalupe",
+    "historia": "Em dezembro de 1531, a Virgem Maria apareceu ao indígena São João Diego no monte Tepeyac, no México, deixando sua imagem miraculosamente impressa na tilma do vidente e impulsionando a evangelização pacífica de todo o continente americano."
+  },
+  "12-13": {
+    "nome": "Santa Luzia",
+    "titulo": "Virgem e Mártir",
+    "wiki": "Santa Luzia",
+    "historia": "Jovem cristã de Siracusa, na Sicília, martirizada em 304 durante a perseguição de Diocleciano após distribuir seu dote aos pobres. Seu nome significa 'luz' e ela é invocada como protetora dos olhos e da visão."
+  },
+  "12-26": {
+    "nome": "Santo Estêvão",
+    "titulo": "Diácono e Protomártir",
+    "wiki": "Santo Estêvão",
+    "historia": "Um dos sete primeiros diáconos escolhidos pelos Apóstolos em Jerusalém para o serviço da caridade. Primeiro mártir da história cristã, morreu apedrejado perdoando seus algozes a exemplo de Jesus na cruz."
+  }
+}
